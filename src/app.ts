@@ -50,7 +50,18 @@ export function createApp(): Express {
     );
   });
 
-  // --- Global middleware pipeline (ORDER MATTERS) ---
+  // ──────────────────────────────────────────────────────────────
+  // Middleware pipeline — follows case study "exact order":
+  //   1. Firebase App Check  (global)
+  //   2. Authentication      (global)
+  //   3. Client type         (global)
+  //   4. Request validation  (route-specific, per case study note)
+  //   5. Error handling      (global, registered last — Express requirement)
+  //   6. Logging             (global, res.on('finish') ensures it runs last)
+  //
+  // Rate limiting & feature checks are route-specific (per case study).
+  // ──────────────────────────────────────────────────────────────
+
   // 1. Firebase App Check verification (mock)
   app.use('/api', appCheckMiddleware);
 
@@ -60,14 +71,22 @@ export function createApp(): Express {
   // 3. Client type detection (Web/Mobile/Desktop)
   app.use('/api', clientTypeMiddleware);
 
-  // 4. Request logging
+  // 6. Logging — registered before routes to generate requestId and
+  //    attach res.on('finish') listener; completion log fires AFTER
+  //    error handler, matching the case study's order requirement.
   app.use('/api', loggingMiddleware);
 
   // --- API Routes ---
-  // Rate limiting and request validation are route-specific (inside createChatRoutes)
+  // 4. Request validation & rate limiting are route-specific middleware
+  //    (applied per-route inside createChatRoutes)
   app.use('/api', createChatRoutes());
 
-  // --- Error handler (MUST be last) ---
+  // --- 404 handler for unknown routes ---
+  app.use((_req, res) => {
+    res.status(404).json(ApiResponse.error('Route not found', 404));
+  });
+
+  // 5. Error handler (MUST be last Express middleware)
   app.use(errorHandlerMiddleware);
 
   return app;

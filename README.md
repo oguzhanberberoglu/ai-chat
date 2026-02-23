@@ -381,7 +381,8 @@ Retrieve all current feature flag values. No authentication required.
     "STREAMING_ENABLED": true,
     "PAGINATION_LIMIT": 20,
     "AI_TOOLS_ENABLED": false,
-    "CHAT_HISTORY_ENABLED": true
+    "CHAT_HISTORY_ENABLED": true,
+    "RATE_LIMIT_PER_MINUTE": 30
   },
   "timestamp": "2025-01-01T00:00:00.000Z"
 }
@@ -404,7 +405,8 @@ Reload feature flags from environment variables at runtime. No authentication re
       "STREAMING_ENABLED": true,
       "PAGINATION_LIMIT": 20,
       "AI_TOOLS_ENABLED": false,
-      "CHAT_HISTORY_ENABLED": true
+      "CHAT_HISTORY_ENABLED": true,
+      "RATE_LIMIT_PER_MINUTE": 30
     }
   },
   "timestamp": "2025-01-01T00:00:00.000Z"
@@ -423,6 +425,7 @@ Feature flags allow runtime behavior changes without redeployment. They are load
 | `PAGINATION_LIMIT`      | number  | `20`    | `FF_PAGINATION_LIMIT`       | Max items per page (validated: 10-100)      |
 | `AI_TOOLS_ENABLED`      | boolean | `false` | `FF_AI_TOOLS_ENABLED`       | Enable AI tool calling (e.g., weather tool) |
 | `CHAT_HISTORY_ENABLED`  | boolean | `true`  | `FF_CHAT_HISTORY_ENABLED`   | Enable full chat history retrieval          |
+| `RATE_LIMIT_PER_MINUTE` | number  | `30`    | `FF_RATE_LIMIT_PER_MINUTE`  | Max API requests per minute per user (1-1000) |
 
 ### Configuring Feature Flags
 
@@ -433,6 +436,7 @@ FF_STREAMING_ENABLED=false
 FF_PAGINATION_LIMIT=50
 FF_AI_TOOLS_ENABLED=true
 FF_CHAT_HISTORY_ENABLED=true
+FF_RATE_LIMIT_PER_MINUTE=30
 ```
 
 ### Runtime Reload
@@ -615,6 +619,7 @@ ai-chat-backend/
 | `FF_PAGINATION_LIMIT`     | No       | `20`                              | Max items per page (10-100)              |
 | `FF_AI_TOOLS_ENABLED`     | No       | `false`                           | Enable AI tool calling                   |
 | `FF_CHAT_HISTORY_ENABLED` | No       | `true`                            | Enable full chat history                 |
+| `FF_RATE_LIMIT_PER_MINUTE`| No       | `30`                              | Max API requests per minute per user (1-1000) |
 | `RATE_LIMIT_WINDOW_MS`    | No       | `60000`                           | Rate limit window in milliseconds        |
 | `RATE_LIMIT_MAX_REQUESTS` | No       | `30`                              | Max requests per window                  |
 | `LOG_LEVEL`               | No       | `info`                            | Log level: error, warn, info, debug      |

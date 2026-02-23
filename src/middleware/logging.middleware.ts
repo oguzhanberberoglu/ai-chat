@@ -5,9 +5,12 @@ import { ILogger } from '../infrastructure/logger/logger.interface';
 import { DI_TOKENS } from '../container';
 
 /**
- * Request/response logging middleware.
+ * Request/response logging middleware (§6 in the middleware pipeline).
  * Generates a unique request ID and logs request/response details.
- * Order: 4th in the middleware chain (after client type detection).
+ *
+ * Registered early in the Express chain to capture the full request lifecycle,
+ * but completion logging fires via res.on('finish') — after the error handler
+ * has run — satisfying the case study's requirement that logging runs last.
  */
 export function loggingMiddleware(req: Request, res: Response, next: NextFunction): void {
   const logger = container.resolve<ILogger>(DI_TOKENS.Logger);

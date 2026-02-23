@@ -18,6 +18,19 @@ export function errorHandlerMiddleware(
 ): void {
   const logger = container.resolve<ILogger>(DI_TOKENS.Logger);
 
+  // Handle JSON parse errors from express.json()
+  if (err instanceof SyntaxError && 'body' in err) {
+    logger.warn('JSON parse error', {
+      message: err.message,
+      path: req.path,
+      method: req.method,
+      requestId: req.requestId,
+    });
+
+    res.status(400).json(ApiResponse.error('Invalid JSON in request body', 400));
+    return;
+  }
+
   if (err instanceof AppError) {
     logger.warn('Application error', {
       statusCode: err.statusCode,

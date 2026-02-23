@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import 'dotenv/config';
+import './shared/types'; // Load Express global type augmentation
 import { container, registerDependencies } from './container';
 import { createApp } from './app';
 import { DI_TOKENS } from './container';

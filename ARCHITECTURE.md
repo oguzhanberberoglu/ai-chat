@@ -292,6 +292,14 @@ validate: (v: unknown) => typeof v === 'number' && v >= 10 && v <= 100
 
 If the environment provides a value outside this range, the service logs a warning and falls back to the default value (20). This prevents misconfiguration from causing runtime errors.
 
+The `RATE_LIMIT_PER_MINUTE` flag similarly includes validation:
+
+```typescript
+validate: (v: unknown) => typeof v === 'number' && v >= 1 && v <= 1000
+```
+
+If the environment provides a value outside the 1-1000 range, the service falls back to the default value (30).
+
 ### Strategy Selection Flow
 
 ```
@@ -306,7 +314,9 @@ Feature Flag State ──► ChatService ──► Strategy Selection
               AI_TOOLS_ENABLED=true ───────┤──► Pass tools to AI SDK
               AI_TOOLS_ENABLED=false ──────┤──► Pass undefined (no tools)
                                            │
-              PAGINATION_LIMIT=N ──────────┘──► Cap page size at N
+              PAGINATION_LIMIT=N ──────────┤──► Cap page size at N
+                                           │
+              RATE_LIMIT_PER_MINUTE=N ─────┘──► Cap API requests per minute per user at N
 ```
 
 ---
